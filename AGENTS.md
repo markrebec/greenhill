@@ -33,6 +33,20 @@ For a project overview and an index of all documentation, see `README.md`.
 - Give every table a UUID primary key (`create_table ..., id: :uuid`, defaulting to Postgres 18's `uuidv7()` via `config/initializers/uuid_primary_keys.rb`) and every reference a UUID column (`t.references ..., type: :uuid`, including polymorphic ones). Never use integer ids. The generators default to this; check migrations from gems' own generators, and `spec/db/uuid_primary_keys_spec.rb` fails on any table that doesn't comply.
 - Write every application job as a native `Sidekiq::Job`, never an ActiveJob class. `ApplicationJob` and the `:sidekiq` ActiveJob adapter exist only for jobs Rails itself enqueues (mailer `deliver_later`, Active Storage).
 
+## Deferred Capability Seams (Interface-First, No-Op Adapter)
+
+- When a roadmapped future capability (crypto/encryption, a storage backend
+  swap, a second external provider) would require touching many call sites
+  to retrofit later, define the real interface for it now and implement only
+  a transparent no-op/pass-through adapter behind it until the capability is
+  actually needed.
+- Never add an interface or adapter layer for a capability that is not
+  already decided on the roadmap — this is a bounded exception to YAGNI, not
+  a general license for speculative abstraction.
+- Keep the stub implementation a true pass-through with no conditional
+  logic; if it needs real logic to work at all, it isn't a seam for a future
+  capability — it's a feature to build now.
+
 ## After Code Changes
 
 - Run `bun lint --fix` after modifying any source or test file.
