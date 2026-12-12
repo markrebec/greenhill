@@ -37,6 +37,20 @@ jobs:
         with:
           bundler-cache: true
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+
+      - name: Install JS dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint JS/TS code for consistent style
+        run: bunx eslint src
+
+      - name: Typecheck JS/TS code
+        run: bun run typecheck
+
       - name: Prepare RuboCop cache
         uses: actions/cache@v6
         env:
