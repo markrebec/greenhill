@@ -133,7 +133,7 @@ end
 
 group :test do
   # Stubs HTTP requests and blocks real network access from specs
-  gem "webmock", "4.4.1"
+  gem "webmock", "5.1.0"
 end
 
 group :development do
