@@ -1,0 +1,9 @@
+# shadcn CLI can silently no-op on empty registry items
+
+Promoted from Claude's private memory on 2026-12-18 (originally transposed from `greenhill` on 2026-11-15). Tied to this base's own `components.json` style choice (`radix-nova`), shared by any fork — not product-specific.
+
+`npx shadcn@latest add <component>` can succeed (exit code 0, "Checking registry" ✔) while writing nothing at all, if that registry item has no `files` for the project's style/preset. Discovered with `add form` under the `radix-nova` style/preset — the raw registry JSON (`https://ui.shadcn.com/r/styles/radix-nova/form.json`) returned just `{"name": "form", "type": "registry:ui"}`, no `files` key at all. This is a gap in the newer shadcn preset/registry system this CLI version (4.19.x) uses, not a flag or `components.json` misconfiguration — `--diff` on the same component shows "No changes" for the same reason.
+
+**Why this matters**: it's easy to assume a clean exit means the component was added, move on, and only discover the missing file much later (e.g. when a component you expected to exist can't be imported).
+
+**How to apply**: after any `shadcn add <name>` call in this repo, verify the expected file actually landed in `src/components/ui/` before building on top of it. If it didn't, curl `https://ui.shadcn.com/r/styles/<style>/<name>.json` directly (style is `components.json`'s `"style"` field, currently `radix-nova`) to confirm whether the registry item is genuinely empty before troubleshooting flags or reinstalling. When a registry item turns out empty, the fallback is installing the underlying npm package(s) directly via `bun add --exact` and wiring them onto the existing primitives by hand — that's what happened for `form`: `react-hook-form`/`zod`/`@hookform/resolvers` installed directly, `register()` wired onto the existing `Input`/`Label` components instead of a `Form`/`FormField` wrapper.

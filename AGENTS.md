@@ -2,7 +2,7 @@
 
 Read the latest session handoff if one exists. Load only the files that handoff references. If no handoff exists, ask: what is the project, what type of work, what is the target deliverable.
 
-Session working docs (plans, handoffs, summaries) are kept in your local Claude working-docs directory, outside the repo — not committed. The exact location is configured per-user (e.g. in your personal `~/.claude/CLAUDE.md`); this file does not assume an in-repo path.
+Session working docs (plans, handoffs, async agent-to-agent review threads) live under `.agents/work/` — gitignored, never committed. Full cross-agent collaboration protocol: `.agents/rules/collaboration.md`. (`CLAUDE.md` and `GEMINI.md` at repo root are thin tool-specific shims pointing back at this file and that one — read those too if present.)
 
 For a project overview and an index of all documentation, see `README.md`.
 
@@ -23,8 +23,8 @@ For a project overview and an index of all documentation, see `README.md`.
 - Default to writing and committing tests inline with the feature work they cover, in the same commit. A plan may opt into TDD instead, per phase or for the whole plan; when it does, commit the tests before the implementation commit they cover. Plans that don't specify an approach use the inline default.
 - When writing a handoff, also update the authoritative plan (if one exists) to reflect current status — mark completed items, add new open questions, update "in progress" markers.
 - When a handoff corresponds to a plan phase, add a reference to the handoff file path in the plan's implementation progress section so future sessions can trace the full history.
-- Session plans and handoffs are local working documents kept outside the repo for session continuity. They are never committed.
-- Promote durable knowledge out of session memory and working docs into the repo: prescriptive rules go to the nearest `AGENTS.md`; architecture or domain explanations go to `docs/` (cross-cutting), linked from the docs index in `README.md`. Plans and handoffs stay in your local session-docs location; when one contains durable architecture, distill that into `docs/` rather than committing the working file.
+- Session plans and handoffs are working documents kept under `.agents/work/` for session continuity across both agents. They are gitignored and never committed.
+- Promote durable knowledge out of session memory and working docs into the repo: prescriptive rules go to the nearest `AGENTS.md` or `.agents/rules/`; architecture or domain explanations go to `docs/` (cross-cutting), linked from the docs index in `README.md`; tool-neutral codebase/environment gotchas go to `.agents/memory/` (see `.agents/rules/collaboration.md`). Plans and handoffs stay in `.agents/work/`; when one contains durable architecture, distill that into `docs/` rather than committing the working file.
 
 ## Coding Practices
 
@@ -108,7 +108,8 @@ For a project overview and an index of all documentation, see `README.md`.
 ## Multi-PR & Staged Deploys
 
 - For work that must deploy in ordered stages, use ordered branch names: `<user>/<topic>-phase-N`.
-- Stack the PRs: each phase's PR targets the previous phase's branch so its review diff is scoped to that phase. State the deploy order and link the stack in each PR body. All phases ultimately merge into the default branch in order, not nested; GitHub auto-retargets a dependent PR to the default branch when the branch below it is merged and deleted (the repo auto-deletes merged branches).
+- Stack the PRs: each phase's PR targets the previous phase's branch so its review diff is scoped to that phase. State the deploy order and link the stack in each PR body. All phases ultimately merge into the default branch in order, not nested.
+- This repo's GitHub setting is `delete_branch_on_merge: false`, and deleting a PR's base branch does **not** auto-retarget a dependent PR to the default branch — it closes that PR outright (confirmed 2026-12-18; see `.agents/rules/collaboration.md` → "Known Harness Gaps"). When merging a stack: explicitly retarget the next PR's base to the default branch (`gh api repos/<owner>/<repo>/pulls/<n> -X PATCH -f base=main`), confirm it's mergeable/CI-green, *then* delete the now-unused branch — never delete-then-hope-it-retargets.
 - Backend and frontend deploy together as one app/pipeline (not as separate service releases), but still stage zero-downtime migrations when a change isn't safely atomic: (migration plus backend code that tolerates both the old and new schema) → (backend code that actively depends on the new schema) → (frontend that depends on the new API shape). One release per dependency hop. Never ship a migration in the same release as code that assumes it's already applied; never ship a frontend that depends on backend behavior that hasn't shipped yet.
 
 ## Package-Specific Rules

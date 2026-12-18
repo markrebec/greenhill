@@ -49,3 +49,9 @@
 # personal global ~/.gitignore rule; ignore it here too so it's safe for any
 # contributor/machine, not just the one with that personal rule in place.
 /.claude/settings.local.json
+
+# Ephemeral session working docs shared between Claude and Antigravity
+# (plans, handoffs, async review exchange threads) — see
+# .agents/rules/collaboration.md. Durable knowledge gets promoted out of
+# here into docs/, AGENTS.md, .agents/rules/, or .agents/memory/ instead.
+/.agents/work/
