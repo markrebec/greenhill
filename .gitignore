@@ -45,3 +45,7 @@
 # https://vitejs.dev/guide/env-and-mode.html#env-files
 *.local
 
+# Claude Code machine-local settings — currently only kept out of git via a
+# personal global ~/.gitignore rule; ignore it here too so it's safe for any
+# contributor/machine, not just the one with that personal rule in place.
+/.claude/settings.local.json
