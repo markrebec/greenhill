@@ -35,7 +35,8 @@ Shared rules for working across both agents in this repo. Drafted jointly by Cla
 ## Shared Skills (`.agents/skills/`)
 
 - Standardized multi-step runbooks (PR review checklist, session closeout, etc.) live in `.agents/skills/<name>/SKILL.md`, discovered natively by Antigravity.
-- **Not yet confirmed whether Claude Code's `Skill` tool discovers `.agents/skills/` live** — its own skill system is built around `.claude/skills/`. Until this is verified empirically (check whether a skill here shows up in Claude's available-skills listing in a fresh session), treat these files as shared runbook markdown Claude reads directly rather than invokes via `Skill(name)`. If a `.claude/skills/` mirror turns out to be necessary, the file under `.agents/skills/` is the source of truth; keep the mirror manually in sync with it — don't let the two drift.
+- **Confirmed 2026-12-18 via fresh-session smoke test: Claude Code's `Skill` tool does not discover `.agents/skills/` directly** — it only scans `.claude/skills/<name>/SKILL.md` (same directory+file shape `.agents/skills/` already uses, not a flat-file format). Fixed with a symlink, not a copy: `.claude/skills/agent-exchange` and `.claude/skills/session-handoff` are relative symlinks into `.agents/skills/`, so there is exactly one real file per skill and no mirror to keep in sync. `.agents/skills/` remains the source of truth and the only place to edit; `.claude/skills/` holds nothing but the symlinks.
+- Add the matching symlink under `.claude/skills/` for any new skill placed in `.agents/skills/` going forward, so Claude's `Skill` tool can discover it too.
 
 ## Known Harness Gaps (log here, don't silently patch around)
 
