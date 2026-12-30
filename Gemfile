@@ -50,7 +50,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 # image_processing 2.x no longer pulls in a backend — ruby-vips backs Active
 # Storage's default :vips variant processor and image analyzer (libvips is
 # installed in the Dockerfile).
